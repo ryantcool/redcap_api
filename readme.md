@@ -6,7 +6,7 @@
 - Usage: `redcap_backup --pi <pi-name> --type <records | project>`
 
 
-- [Config Template](https://codeberg.org/ryantcool/redcap_api/src/branch/main/configs/config.json.template) <sup>[\[1\]](#note_1)</sup>
+- [Config Template](https://github.com/ryantcool/redcap_api/blob/main/configs/config.json.template) <sup>[\[1\]](#note_1)</sup>
 
 
 ```
