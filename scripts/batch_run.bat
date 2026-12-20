@@ -1,7 +1,4 @@
 @echo off
-"C:\redcap_backups\src\redcap_backup.exe" "cosgrove" "records"
-"C:\redcap_backups\src\redcap_backup.exe" "cosgrove" "project"
-"C:\redcap_backups\src\redcap_backup.exe" "davis" "records"
-"C:\redcap_backups\src\redcap_backup.exe" "davis" "project"
-"C:\redcap_backups\src\redcap_backup.exe" "esterlis" "records"
-"C:\redcap_backups\src\redcap_backup.exe" "esterlis" "project"
+"C:\path\to\redcap_backup.exe" "--pi" "pi-name1" "--type" "export-type1"
+"C:\path\to\redcap_backup.exe" "--pi" "pi-name2" "--type" "export-type2"
+"C:\path\to\redcap_backup.exe" "--pi" "pi-name3" "--type" "export-type3"
