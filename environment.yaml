@@ -1,0 +1,10 @@
+# environment.yml
+name: redcap_api
+channels:
+  - defaults
+dependencies:
+  - python
+  - requests
+  - beautifulsoup4
+  - pyinstaller
+  - lxml
