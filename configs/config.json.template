@@ -1,6 +1,4 @@
 {
-    "date-last-updated": "YYYY-mm-dd",
-    "days": "number-of-days",
     "output_directory": "/path/to/output/",
     "redcap_url": "https://your-project/api/",
     "export": {

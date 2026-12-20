@@ -52,58 +52,9 @@ def load_config():
 path_to_config, config = load_config()
 
 
-def date_check():
-    date = config["date-last-updated"]
-    days_passed = config["days"]
-    # Default to current date if not set in config
-    if not date:
-        date = datetime.today().strftime("%Y-%m-%d")
-        config["date-last-updated"] = date
-        if not days_passed:
-            days_passed = "7"
-            config["days"] = days_passed
-        else:
-            pass
-        # Write default value to config.json
-        print(
-            f"date_last_updated and/or days not set in {path_to_config}.\nSetting to defaults and running..."
-        )
-        with open(path_to_config, "w") as config_file:
-            json.dump(config, config_file, indent=4, sort_keys=True)
-        return True
-    else:
-        pass
-    # Default to 7 days if not set in config
-    if not days_passed:
-        days_passed = "7"
-        date = datetime.today().strftime("%Y-%m-%d")
-        config["days"] = days_passed
-        config["date-last-updated"] = date
-        print(
-            f"days not set in {path_to_config}.\nSetting to default (7) and running..."
-        )
-        # Write default value to config.json
-        with open(path_to_config, "w") as config_file:
-            json.dump(config, config_file, indent=4, sort_keys=True)
-        return True
-    else:
-        pass
-    date_object = datetime.strptime(date, "%Y-%m-%d")
-    if (datetime.today() - date_object).days >= int(days_passed):
-        date = datetime.today().strftime("%Y-%m-%d")
-        config["date-last-updated"] = date
-        with open(path_to_config, "w") as config_file:
-            json.dump(config, config_file, indent=4, sort_keys=True)
-        print("Backup scheduled successfully")
-        return True
-    else:
-        print(f"{days_passed} day(s) have not passed. Skipping backup.")
-        return False
-
-
 def file_org(pi: str, export_type: str, file_ext: str, records: str, output_dir: str):
-    export_date = datetime.today().strftime("%Y-%m-%d")
-    title = f"all_{pi}_studies"
+    export_date = datetime.now().strftime("%Y-%m-%d")
+    title = f"{pi}"
     file_name = f"{export_date}_{title}_{export_type}.{file_ext}"
     output_dir = os.path.join(output_dir, "")
     if file_ext == "xml":
@@ -127,35 +78,33 @@ def main():
     if not token_map.get(pi) or not export_map.get(export_type):
         print("Invalid arguments provided.")
         sys.exit(1)
-    if date_check():
-        try:
-            output_dir = config["output_directory"]
-            if not os.path.isdir(output_dir):
-                print(f"Error: The output directory {output_dir} does not exist")
-                sys.exit(1)
-        except KeyError:
-            print("Error: output_directory not set in config.json")
-            sys.exit(1)
 
-        # Set file extension depending on type specified
-        file_ext = "csv" if export_type == "records" else "xml"
-
-        # Set up API call by loading copy of config.json
-        # with the correct token written into the token
-        # field under export type
-        api_call = config["export"][export_type].copy()
-        api_call["token"] = token_map[pi]
-        try:
-            redcap_url = config["redcap_url"]
-            r = requests.post(redcap_url, data=api_call)
-            print("HTTP Status: " + str(r.status_code))
-            records = r.text
-        except Exception as e:
-            print(f"Error occurred: {e}")
+    try:
+        output_dir = config["output_directory"]
+        if not os.path.isdir(output_dir):
+            print(f"Error: The output directory {output_dir} does not exist")
             sys.exit(1)
-        file_org(pi, export_type, file_ext, records, output_dir)
-    else:
-        sys.exit(0)
+    except KeyError:
+        print("Error: output_directory not set in config.json")
+        sys.exit(1)
+
+    # Set file extension depending on type specified
+    file_ext = "csv" if export_type == "records" else "xml"
+
+    # Set up API call by loading copy of config.json
+    # with the correct token written into the token
+    # field under export type
+    api_call = config["export"][export_type].copy()
+    api_call["token"] = token_map[pi]
+    try:
+        redcap_url = config["redcap_url"]
+        r = requests.post(redcap_url, data=api_call)
+        print("HTTP Status: " + str(r.status_code))
+        records = r.text
+    except Exception as e:
+        print(f"Error occurred: {e}")
+        sys.exit(1)
+    file_org(pi, export_type, file_ext, records, output_dir)
 
 
 if __name__ == "__main__":
